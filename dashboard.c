@@ -21,6 +21,7 @@ void dashboard_init(){
 
 void dashboard_log(const char *msg)
 {
+    pthread_mutex_lock(&log_mutex);
     time_t now = time(NULL);
     struct tm *t = localtime(&now);
 
@@ -30,6 +31,7 @@ void dashboard_log(const char *msg)
     snprintf(logs[log_index % 20], 100, "%s %s", timestamp, msg);
 
     log_index++;
+    pthread_mutex_unlock(&log_mutex);
 }
 
 void dashboard_update(){
@@ -50,12 +52,14 @@ void dashboard_update(){
     mvprintw(4, 0, "Completed Cars: %d", completed);
     mvprintw(5, 0, "Average Wait Time: %.2f seconds", avg_time);
 
+    pthread_mutex_lock(&log_mutex);
     // Print logs
     mvprintw(7, 0, "Logs:");
     for (int i = 0; i < 20 && i < log_index; i++) {
         int index = (log_index - i - 1 + 20) % 20;
         mvprintw(8 + i, 0, "%s", logs[index]);
     }
+    pthread_mutex_unlock(&log_mutex);
 
     // Refresh screen
     refresh();
